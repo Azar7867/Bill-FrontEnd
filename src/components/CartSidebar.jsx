@@ -18,24 +18,48 @@ const CartSidebar = () => {
 
   const generatePDF = (billData) => {
     const doc = new jsPDF();
-    doc.setFontSize(20);
-    doc.text('GrowBill Invoice', 14, 22);
+    const pageWidth = doc.internal.pageSize.getWidth();
     
-    doc.setFontSize(12);
-    doc.text(`Bill ID: ${billData._id}`, 14, 32);
-    doc.text(`Date: ${new Date(billData.date).toLocaleString()}`, 14, 40);
-    doc.text(`Buyer: ${billData.buyerName}`, 14, 48);
-    if(billData.phone) doc.text(`Phone: ${billData.phone}`, 14, 56);
+    // Header - Brand Color
+    doc.setFillColor(16, 185, 129); // Agri Green
+    doc.rect(0, 0, pageWidth, 40, 'F');
+    
+    // Title
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.setFont('helvetica', 'bold');
+    doc.text('GROWBILL INVOICE', 14, 26);
+    
+    // Bill Metadata
+    doc.setTextColor(50, 50, 50);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    
+    // Right Align Data
+    doc.text(`INV-ID: ${billData._id.toUpperCase()}`, pageWidth - 14, 50, { align: 'right' });
+    doc.text(`DATE: ${new Date(billData.date).toLocaleDateString()}`, pageWidth - 14, 56, { align: 'right' });
+    
+    // Buyer Info Box
+    doc.setDrawColor(230, 230, 230);
+    doc.setFillColor(249, 250, 251);
+    doc.roundedRect(14, 45, 80, 25, 3, 3, 'FD');
+    
+    doc.setFont('helvetica', 'bold');
+    doc.text('BILLED TO:', 20, 52);
+    doc.setFont('helvetica', 'normal');
+    doc.text(billData.buyerName, 20, 58);
+    if(billData.phone) doc.text(`Ph: ${billData.phone}`, 20, 64);
 
-    const tableColumn = ["Product", "Quantity", "Price", "Total"];
+    const tableColumn = ["#", "Product Name", "Qty", "Unit Price", "Total"];
     const tableRows = [];
 
-    billData.products.forEach(item => {
+    billData.products.forEach((item, index) => {
       const rowData = [
+        index + 1,
         item.name,
         item.quantity,
-        `₹${item.price.toFixed(2)}`,
-        `₹${(item.quantity * item.price).toFixed(2)}`
+        `Rs. ${item.price.toFixed(2)}`,
+        `Rs. ${(item.quantity * item.price).toFixed(2)}`
       ];
       tableRows.push(rowData);
     });
@@ -43,15 +67,43 @@ const CartSidebar = () => {
     autoTable(doc, {
       head: [tableColumn],
       body: tableRows,
-      startY: 64,
-      theme: 'grid',
-      headStyles: { fillColor: [16, 185, 129] }
+      startY: 80,
+      theme: 'striped',
+      headStyles: { 
+        fillColor: [16, 185, 129],
+        textColor: [255, 255, 255],
+        fontSize: 10,
+        fontStyle: 'bold',
+        halign: 'center'
+      },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 10 },
+        2: { halign: 'center', cellWidth: 20 },
+        3: { halign: 'right' },
+        4: { halign: 'right' }
+      },
+      styles: { fontSize: 9, cellPadding: 4 }
     });
 
-    doc.setFontSize(14);
-    // doc.lastAutoTable.finalY might be undefined depending on version, using simple fallback if needed
-    const finalY = doc.previousAutoTable ? doc.previousAutoTable.finalY : 150;
-    doc.text(`Grand Total: ₹${billData.totalAmount.toFixed(2)}`, 14, finalY + 10);
+    const finalY = (doc).lastAutoTable.finalY + 10;
+
+    // Total Section
+    doc.setDrawColor(16, 185, 129);
+    doc.setLineWidth(0.5);
+    doc.line(pageWidth - 80, finalY, pageWidth - 14, finalY);
+    
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Grand Total:', pageWidth - 80, finalY + 10);
+    doc.setTextColor(16, 185, 129);
+    doc.text(`Rs. ${billData.totalAmount.toFixed(2)}`, pageWidth - 14, finalY + 10, { align: 'right' });
+    
+    // Footer
+    doc.setFontSize(9);
+    doc.setTextColor(150, 150, 150);
+    doc.text('Thank you for your business!', pageWidth / 2, pageWidth === 210 ? 285 : 270, { align: 'center' });
+    doc.text('Visit us again at GrowBill Shop', pageWidth / 2, pageWidth === 210 ? 290 : 275, { align: 'center' });
+
     doc.save(`Invoice_${billData._id}.pdf`);
   };
 

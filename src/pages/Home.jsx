@@ -25,7 +25,7 @@ const Home = () => {
     }
   };
 
-  const filteredProducts = products.filter(product => 
+  const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -52,7 +52,7 @@ const Home = () => {
 
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {[1,2,3,4,5,6,7,8].map(n => (
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(n => (
             <div key={n} className="bg-white dark:bg-gray-800 rounded-2xl h-80 animate-pulse border border-gray-100 dark:border-gray-700" />
           ))}
         </div>
